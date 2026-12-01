@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-KOMPAS SMK | E-Modul Konseling Mandiri & Pengembangan Potensi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            scroll-behavior: smooth;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Animasi transisi halus */
+        .fade-in {
+            animation: fadeIn 0.35s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Pengaturan Khusus Cetak / Simpan PDF Rapor */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+                padding: 20px !important;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification (Pengganti alert() agar modern & non-intrusif) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- HEADER & IDENTITAS INOVASI -->
+    <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <!-- Logo & Judul -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-emerald-500/20 border border-emerald-400/30 p-2.5 rounded-xl text-emerald-400">
+                        <i data-lucide="compass" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">E-KOMPAS SMK</h1>
+                            <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                Siap BMW
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-300">E-Modul Konseling Mandiri & Pengembangan Potensi Siswa</p>
+                    </div>
+                </div>
+
+                <!-- Progress & Action Buttons -->
+                <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                    <!-- Progress Bar Keseluruhan -->
+                    <div class="flex flex-col w-36 sm:w-44">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300 font-medium">Progres Belajar</span>
+                            <span id="global-progress-text" class="text-emerald-400 font-bold">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-700">
+                            <div id="global-progress-bar" class="bg-gradient-to-r from-teal-400 to-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Tombol Info & RPL Guru (Untuk Juri Lomba / Guru BK) -->
+                        <button onclick="openModal('modal-rpl')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/15 transition">
+                            <i data-lucide="book-open-check" class="w-4 h-4 text-teal-300"></i>
+                            <span class="hidden md:inline">Info & RPL Guru</span>
+                        </button>
+                        <!-- Tombol Rapor & Sertifikat PDF -->
+                        <button onclick="openRaporModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-md shadow-emerald-900/30 transition">
+                            <i data-lucide="award" class="w-4 h-4"></i>
+                            <span>Rapor & PDF</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
+
+        <!-- BAGIAN 1: KARTU IDENTITAS & INTEGRASI ASESMEN -->
+        <section id="profile-section" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden transition-all">
+            <!-- Tampilan Form Input (Muncul jika profil belum diisi atau sedang diedit) -->
+            <div id="profile-form-container" class="p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg mb-2">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Langkah 1: Sinkronisasi Profil Potensi
+                        </span>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Lengkapi Kartu Identitas & Hasil Asesmen Kamu</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">Materi strategi belajar & rekomendasi karier di E-Modul ini akan menyesuaikan otomatis dengan profilmu.</p>
+                    </div>
+
+                    <!-- =========================================================================
+                         CATATAN UNTUK GURU BK:
+                         Ganti href="#" di bawah ini dengan link GitHub Pages aplikasi tes potensi 
+                         (RIASEC, MIS Gardner, Gaya Belajar) yang sudah Anda buat sebelumnya!
+                    ========================================================================== -->
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer" 
+                       class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs sm:text-sm border border-indigo-200 transition shrink-0">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                        <span>Belum Tes? Buka Aplikasi Asesmen Potensi</span>
+                    </a>
+                </div>
+
+                <form id="student-profile-form" onsubmit="saveStudentProfile(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap Siswa *</label>
+                        <input type="text" id="input-nama" required placeholder="Contoh: Ahmad Fauzan"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kelas & Jurusan SMK *</label>
+                        <input type="text" id="input-kelas" required placeholder="Contoh: XI TKJ 2 / XII TKR"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Dominan RIASEC *</label>
+                        <select id="input-riasec" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="Realistic">Realistic (Praktis/Teknis)</option>
+                            <option value="Investigative">Investigative (Analitis/Riset)</option>
+                            <option value="Artistic">Artistic (Kreatif/Desain)</option>
+                            <option value="Social">Social (Membantu/Edukasi)</option>
+                            <option value="Enterprising">Enterprising (Bisnis/Memimpin)</option>
+                            <option value="Conventional">Conventional (Terstruktur/Admin)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kecerdasan Majemuk (MIS) *</label>
+                        <select id="input-mis" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="Logis-Matematis">Logis-Matematis</option>
+                            <option value="Visual-Spasial">Visual-Spasial</option>
+                            <option value="Kinestetik-Jasmani">Kinestetik-Jasmani</option>
+                            <option value="Linguistik-Verbal">Linguistik-Verbal</option>
+                            <option value="Interpersonal">Interpersonal (Sosial)</option>
+                            <option value="Intrapersonal">Intrapersonal (Reflektif)</option>
+                            <option value="Musikal">Musikal</option>
+                            <option value="Naturalis">Naturalis</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Gaya Belajar Utama *</label>
+                        <select id="input-gaya" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <option value="Visual">Visual (Melihat/Gambar)</option>
+                            <option value="Auditori">Auditori (Mendengar/Diskusi)</option>
+                            <option value="Kinestetik">Kinestetik (Praktik/Gerak)</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-5 flex justify-end pt-2">
+                        <button type="submit" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Simpan & Personalisasi E-Modul</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tampilan Kartu Profil Tersimpan -->
+            <div id="profile-card-display" class="hidden bg-gradient-to-r from-indigo-900 via-slate-900 to-teal-900 text-white p-5 sm:p-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex items-start sm:items-center gap-4">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-emerald-300 font-display font-extrabold text-xl shrink-0" id="avatar-initials">
+                            SW
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="text-lg sm:text-xl font-bold text-white" id="disp-nama">Nama Siswa</h2>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/15 text-teal-200" id="disp-kelas">Kelas SMK</span>
+                            </div>
+                            <p class="text-xs text-slate-300 mt-1">Profil Asesmen Terintegrasi (E-Modul Adaptif Aktif)</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs">
+                            <span class="text-slate-400 block text-[10px] uppercase">Minat RIASEC</span>
+                            <span class="font-bold text-emerald-300" id="disp-riasec">-</span>
+                        </div>
+                        <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs">
+                            <span class="text-slate-400 block text-[10px] uppercase">Kecerdasan (MIS)</span>
+                            <span class="font-bold text-sky-300" id="disp-mis">-</span>
+                        </div>
+                        <div class="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs">
+                            <span class="text-slate-400 block text-[10px] uppercase">Gaya Belajar</span>
+                            <span class="font-bold text-amber-300" id="disp-gaya">-</span>
+                        </div>
+                        <button onclick="editStudentProfile()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition" title="Edit Profil">
+                            <i data-lucide="edit-3" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 2: LAYOUT UTAMA (SIDEBAR NAVIGASI 4 BAB + KONTEN MODUL) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- SIDEBAR NAVIGASI 4 BIDANG BK -->
+            <aside class="lg:col-span-4 xl:col-span-3 space-y-3 lg:sticky lg:top-24">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-2">4 Bidang Layanan BK SMK</h3>
+                    <nav class="space-y-1.5" id="chapter-nav">
+                        <!-- Tombol Bab 1 -->
+                        <button onclick="switchChapter(1)" id="nav-btn-1" class="chapter-btn w-full flex items-center justify-between p-3 rounded-xl text-left transition border">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 icon-box">
+                                    <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wide block opacity-75">Bab 1 • Pribadi</span>
+                                    <span class="text-sm font-bold leading-tight block">DNA Potensi & Mental</span>
+                                </div>
+                            </div>
+                            <span id="badge-status-1" class="text-slate-300"><i data-lucide="circle" class="w-4 h-4"></i></span>
+                        </button>
+
+                        <!-- Tombol Bab 2 -->
+                        <button onclick="switchChapter(2)" id="nav-btn-2" class="chapter-btn w-full flex items-center justify-between p-3 rounded-xl text-left transition border">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 icon-box">
+                                    <i data-lucide="laptop" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wide block opacity-75">Bab 2 • Belajar</span>
+                                    <span class="text-sm font-bold leading-tight block">Strategi Belajar Digital</span>
+                                </div>
+                            </div>
+                            <span id="badge-status-2" class="text-slate-300"><i data-lucide="circle" class="w-4 h-4"></i></span>
+                        </button>
+
+                        <!-- Tombol Bab 3 -->
+                        <button onclick="switchChapter(3)" id="nav-btn-3" class="chapter-btn w-full flex items-center justify-between p-3 rounded-xl text-left transition border">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 icon-box">
+                                    <i data-lucide="users" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wide block opacity-75">Bab 3 • Sosial</span>
+                                    <span class="text-sm font-bold leading-tight block">Etika PKL & Anti-Bully</span>
+                                </div>
+                            </div>
+                            <span id="badge-status-3" class="text-slate-300"><i data-lucide="circle" class="w-4 h-4"></i></span>
+                        </button>
+
+                        <!-- Tombol Bab 4 -->
+                        <button onclick="switchChapter(4)" id="nav-btn-4" class="chapter-btn w-full flex items-center justify-between p-3 rounded-xl text-left transition border">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 icon-box">
+                                    <i data-lucide="briefcase" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wide block opacity-75">Bab 4 • Karier</span>
+                                    <span class="text-sm font-bold leading-tight block">Peta Jalan BMW SMK</span>
+                                </div>
+                            </div>
+                            <span id="badge-status-4" class="text-slate-300"><i data-lucide="circle" class="w-4 h-4"></i></span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Kotak Ringkasan Skor Pre vs Post Test -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Rekap Evaluasi Pemahaman</h4>
+                    <div class="space-y-2.5 text-xs" id="sidebar-score-summary">
+                        <!-- Diisi otomatis via JS -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- AREA KONTEN BAB AKTIF -->
+            <div class="lg:col-span-8 xl:col-span-9 space-y-6" id="chapter-content-area">
+                <!-- Konten Bab akan dirender dinamis oleh JavaScript agar bersih, interaktif, dan terstruktur -->
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-12 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <p><strong>E-KOMPAS SMK</strong> — Inovasi Media Layanan Bimbingan dan Konseling Terpadu (Pribadi, Sosial, Belajar, Karier).</p>
+            <button onclick="resetAllProgress()" class="text-rose-500 hover:text-rose-700 font-medium underline">Reset Data Latihan</button>
+        </div>
+    </footer>
+
+    <!-- =========================================================================
+         MODAL 1: INFO & RPL GURU BK (UNTUK JURI LOMBA INOVASI / PENGAWAS)
+    ========================================================================== -->
+    <div id="modal-rpl" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200 p-6 fade-in">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-indigo-100 text-indigo-700">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Informasi Inovasi & Rancangan Layanan (RPL)</h3>
+                        <p class="text-xs text-slate-500">Panduan Pedagogis untuk Guru BK & Tim Penilai Lomba Inovasi</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-rpl')" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 py-4 text-sm text-slate-600 leading-relaxed">
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4">
+                    <h4 class="font-bold text-indigo-950 mb-1">Kebaruan (Novelty) Karya Digital</h4>
+                    <p class="text-xs text-indigo-900">
+                        <strong>E-KOMPAS SMK</strong> merupakan ekosistem E-Modul interaktif yang menghubungkan hasil <em>asesmen diagnostik non-kognitif</em> (RIASEC, Multiple Intelligences Gardner, dan Gaya Belajar) langsung ke dalam layanan klasikal/mandiri berdiferensiasi untuk menyiapkan lulusan SMK menghadapi pilihan <strong>BMW (Bekerja, Melanjutkan, Wirausaha)</strong>.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1.5">1. Capaian Layanan (SKKPD SMK)</h4>
+                    <ul class="list-disc pl-5 space-y-1 text-xs">
+                        <li><strong>Bidang Pribadi:</strong> Mengembangkan konsep diri positif, regulasi emosi saat praktik bengkel/industri, dan <em>growth mindset</em>.</li>
+                        <li><strong>Bidang Belajar:</strong> Menerapkan strategi belajar adaptif sesuai modalitas (Visual, Auditori, Kinestetik) dan pemanfaatan teknologi digital.</li>
+                        <li><strong>Bidang Sosial:</strong> Menampilkan etika komunikasi profesional di tempat PKL, kolaborasi tim, dan pencegahan perundungan (<em>anti-bullying</em>).</li>
+                        <li><strong>Bidang Karier:</strong> Merencanakan keputusan karier BMW berdasarkan kesesuaian minat RIASEC serta menyusun CV ATS & kesiapan wawancara.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1.5">2. Fitur Inklusivitas & Evaluasi Terukur</h4>
+                    <ul class="list-disc pl-5 space-y-1 text-xs">
+                        <li><strong>Text-to-Speech (Web Speech API):</strong> Fitur pembaca suara berbahasa Indonesia untuk memfasilitasi siswa auditori maupun disleksia.</li>
+                        <li><strong>Pre-Test & Post-Test Terintegrasi:</strong> Mengukur <em>N-Gain</em> / peningkatan pemahaman siswa pada setiap bidang layanan secara otomatis.</li>
+                        <li><strong>LKPD Digital & Rapor Cetak PDF:</strong> Bukti autentik refleksi diri siswa yang dapat langsung diunduh dan dikumpulkan kepada Guru BK.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-end">
+                <button onclick="closeModal('modal-rpl')" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+                    Tutup Panduan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 2: RAPOR & SERTIFIKAT PENGEMBANGAN DIRI (PRINTABLE PDF)
+    ========================================================================== -->
+    <div id="modal-rapor" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 fade-in">
+            <!-- Toolbar Modal (Tidak ikut tercetak) -->
+            <div class="sticky top-0 bg-slate-50 border-b border-slate-200 px-6 py-3.5 flex items-center justify-between z-10 no-print">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="award" class="w-5 h-5 text-emerald-600"></i>
+                    <span class="font-bold text-sm text-slate-800">Pratinjau Rapor & Lembar Kerja (LKPD) Siswa</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Cetak / Simpan PDF</span>
+                    </button>
+                    <button onclick="closeModal('modal-rapor')" class="p-2 rounded-xl hover:bg-slate-200 text-slate-600">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- AREA CETAK PDF (PRINT-AREA) -->
+            <div id="print-area" class="p-6 sm:p-8 space-y-6 bg-white text-slate-800">
+                <!-- Kop Rapor -->
+                <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-widest text-indigo-700">Bimbingan dan Konseling SMK</p>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">RAPOR PENGEMBANGAN POTENSI & LKPD</h2>
+                        <p class="text-xs text-slate-500">Program E-KOMPAS SMK (Kesiapan Bekerja, Melanjutkan, Wirausaha)</p>
+                    </div>
+                    <div class="text-left sm:text-right text-xs text-slate-500">
+                        <p>Tanggal Cetak: <strong id="rapor-date" class="text-slate-800">-</strong></p>
+                        <p>Status Ketuntasan: <strong id="rapor-status" class="text-emerald-700">0%</strong></p>
+                    </div>
+                </div>
+
+                <!-- Identitas Siswa -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div><span class="text-slate-500">Nama Peserta Didik:</span> <strong id="rapor-nama" class="text-slate-900 text-sm block sm:inline">-</strong></div>
+                    <div><span class="text-slate-500">Kelas & Jurusan:</span> <strong id="rapor-kelas" class="text-slate-900 text-sm block sm:inline">-</strong></div>
+                    <div><span class="text-slate-500">Dominan Minat (RIASEC):</span> <strong id="rapor-riasec" class="text-indigo-700">-</strong></div>
+                    <div><span class="text-slate-500">Kecerdasan Majemuk (MIS):</span> <strong id="rapor-mis" class="text-indigo-700">-</strong></div>
+                    <div class="sm:col-span-2"><span class="text-slate-500">Gaya Belajar Utama:</span> <strong id="rapor-gaya" class="text-teal-700">-</strong></div>
+                </div>
+
+                <!-- Tabel Perbandingan Nilai Pre-Test vs Post-Test -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800 mb-2.5">A. Evaluasi Peningkatan Pemahaman (Pre-Test vs Post-Test)</h3>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3">Bidang Layanan BK</th>
+                                    <th class="p-3 text-center">Skor Pre-Test</th>
+                                    <th class="p-3 text-center">Skor Post-Test</th>
+                                    <th class="p-3 text-center">Peningkatan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rapor-scores-table" class="divide-y divide-slate-200">
+                                <!-- Diisi dinamis JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Rekap Jawaban Refleksi LKPD 4 Bab -->
+                <div>
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800 mb-2.5">B. Portofolio Refleksi Diri (LKPD 4 Bidang Layanan)</h3>
+                    <div class="space-y-3" id="rapor-lkpd-list">
+                        <!-- Diisi dinamis JS -->
+                    </div>
+                </div>
+
+                <!-- Tanda Tangan Validasi -->
+                <div class="pt-6 grid grid-cols-2 gap-8 text-xs text-center">
+                    <div>
+                        <p class="text-slate-500 mb-14">Mengetahui,<br>Guru Bimbingan dan Konseling</p>
+                        <p class="font-bold text-slate-800 border-t border-slate-400 inline-block px-8 pt-1">NIP. ........................................</p>
+                    </div>
+                    <div>
+                        <p class="text-slate-500 mb-14">Peserta Didik,<br>Pemilik Portofolio</p>
+                        <p id="rapor-ttd-siswa" class="font-bold text-slate-800 border-t border-slate-400 inline-block px-8 pt-1">Nama Siswa</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         JAVASCRIPT LOGIC & STATE MANAGEMENT
+    ========================================================================== -->
+    <script>
+        // 1. DATA MATERI, KUIS PRE/POST, SIMULASI KASUS, DAN REKOMENDASI KARIER
+        const chaptersData = {
+            1: {
+                id: 1,
+                bidang: "Bidang Pribadi",
+                title: "Mengenal DNA Potensi & Mental Juara",
+                subtitle: "Membangun konsep diri positif, regulasi emosi saat praktik bengkel/lab, dan growth mindset.",
+                color: "indigo",
+                audioText: "Bab 1 Bidang Pribadi: Mengenal DNA Potensi dan Mental Juara. Sebagai siswa SMK, kamu tidak hanya dinilai dari keterampilan teknis di bengkel atau laboratorium, tetapi juga ketangguhan mental. Pertama, kenali DNA Potensimu melalui perpaduan minat RIASEC dan Kecerdasan Majemuk. Kedua, terapkan Growth Mindset atau pola pikir bertumbuh: kegagalan saat merakit komponen atau praktik bukanlah tanda ketidakmampuan, melainkan data untuk perbaikan. Ketiga, kuasai regulasi emosi dengan teknik STOP: Stop sejenak, Tarik napas dalam, Observasi perasaanmu, dan Lanjutkan tindakan positif.",
+                materiHTML: `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm mb-2.5">1</div>
+                            <h4 class="font-bold text-slate-900 text-sm mb-1">Self-Acceptance (Penerimaan Diri)</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Setiap siswa punya kecerdasan dominan yang berbeda (MIS Gardner). Jangan membandingkan kemampuan teorimu dengan teman jika kekuatan utamamu ada pada praktik kinestetik atau visual.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-teal-50/70 border border-teal-100">
+                            <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center font-bold text-sm mb-2.5">2</div>
+                            <h4 class="font-bold text-slate-900 text-sm mb-1">Growth Mindset di Bengkel/Lab</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Ubah kalimat <em>"Saya gagal membuat rangkaian ini"</em> menjadi <em>"Saya belum menemukan jalur yang tepat, mari cek ulang skemanya"</em>. Industri mencari pekerja yang tahan banting.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-100">
+                            <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold text-sm mb-2.5">3</div>
+                            <h4 class="font-bold text-slate-900 text-sm mb-1">Regulasi Emosi Teknik S.T.O.P</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Saat tertekan target praktik atau ditegur instruktur: <strong>S</strong>top aktivitas, <strong>T</strong>arik napas 4 detik, <strong>O</strong>bservasi pikiran, dan <strong>P</strong>ilih respons yang tenang & profesional.</p>
+                        </div>
+                    </div>
+                `,
+                preTest: [
+                    {
+                        q: "Apa yang dimaksud dengan Growth Mindset bagi siswa SMK saat menghadapi kegagalan praktik?",
+                        options: [
+                            "Menghindari praktik yang sulit agar tidak dimarahi guru",
+                            "Melihat kesalahan sebagai proses belajar dan peluang memperbaiki skill",
+                            "Menyalahkan alat praktik yang kurang lengkap"
+                        ],
+                        answer: 1
+                    },
+                    {
+                        q: "Langkah pertama dalam teknik regulasi emosi S.T.O.P saat merasa panik adalah...",
+                        options: [
+                            "Stop (berhenti sejenak dari aktivitas dan ambil jeda)",
+                            "Segera meninggalkan ruangan tanpa izin",
+                            "Membalas teguran dengan nada tinggi"
+                        ],
+                        answer: 0
+                    }
+                ],
+                postTest: [
+                    {
+                        q: "Mengapa pemahaman terhadap hasil tes RIASEC dan Kecerdasan Majemuk (MIS) penting untuk pengembangan pribadi?",
+                        options: [
+                            "Agar bisa pamer skor tertinggi kepada teman sekelas",
+                            "Membantu mengenali kekuatan unik diri sehingga lebih percaya diri",
+                            "Menentukan siapa siswa yang paling pintar di sekolah"
+                        ],
+                        answer: 1
+                    },
+                    {
+                        q: "Seorang siswa dengan Growth Mindset ketika mendapat revisi proyek dari guru pembimbing akan...",
+                        options: [
+                            "Mencatat masukan perbaikan dan segera menguji coba ulang",
+                            "Merasa dirinya tidak berbakat di jurusan tersebut",
+                            "Meminta teman mengerjakan seluruh bagian yang salah"
+                        ],
+                        answer: 0
+                    },
+                    {
+                        q: "Dalam dunia kerja industri, kemampuan mengendalikan stres dan emosi saat dikejar tenggat waktu disebut...",
+                        options: [
+                            "Prokrastinasi",
+                            "Regulasi emosi & resiliensi kerja",
+                            "Konformitas sosial"
+                        ],
+                        answer: 1
+                    }
+                ],
+                lkpdPrompt: "Tuliskan 1 kelebihan utama dari hasil tes potensimu (RIASEC/MIS) dan bagaimana kamu akan menggunakannya untuk mengatasi tantangan praktik di jurusanmu!"
+            },
+            2: {
+                id: 2,
+                bidang: "Bidang Belajar",
+                title: "Upgrade Cara Belajar di Era Digital",
+                subtitle: "Strategi belajar berdiferensiasi sesuai Gaya Belajar & manajemen waktu anti-menunda.",
+                color: "sky",
+                audioText: "Bab 2 Bidang Belajar: Upgrade Cara Belajar di Era Digital. Belajar di SMK memadukan teori kelas dan praktik kejuruan. Kunci efektivitas belajar adalah menyesuaikan metode dengan Gaya Belajarmu. Jika kamu tipe Visual, gunakan mind mapping dan diagram alur. Jika Auditori, rekam penjelasan atau diskusikan materi dengan teman. Jika Kinestetik, langsung praktikkan simulasi atau belajar sambil bergerak. Gunakan juga teknik Pomodoro: fokus belajar 25 menit, istirahat 5 menit.",
+                materiHTML: `
+                    <!-- FITUR DIFERENSIASI OTOMATIS BERDASARKAN GAYA BELAJAR -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-md">Pembelajaran Berdiferensiasi</span>
+                                <h4 class="font-bold text-slate-900 text-base mt-1">Pilih Tab Strategi Sesuai Gaya Belajarmu:</h4>
+                            </div>
+                            <div class="flex gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-xs" id="learning-style-tabs">
+                                <button type="button" onclick="selectLearningStyleTab('Visual')" data-style="Visual" class="ls-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">👁️ Visual</button>
+                                <button type="button" onclick="selectLearningStyleTab('Auditori')" data-style="Auditori" class="ls-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">🎧 Auditori</button>
+                                <button type="button" onclick="selectLearningStyleTab('Kinestetik')" data-style="Kinestetik" class="ls-tab px-3 py-1.5 rounded-lg text-xs font-bold transition">🛠️ Kinestetik</button>
+                            </div>
+                        </div>
+                        <div id="learning-style-content" class="bg-white p-4 rounded-xl border border-slate-200/80 text-sm text-slate-700">
+                            <!-- Diisi otomatis via JS -->
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <h5 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-1.5">
+                                <i data-lucide="timer" class="w-4 h-4 text-sky-600"></i> Teknik Pomodoro Anti-Malas
+                            </h5>
+                            <p class="text-xs text-slate-600 leading-relaxed">Atur timer <strong>25 menit fokus penuh</strong> tanpa notifikasi HP, lalu <strong>5 menit istirahat</strong>. Ulangi 4 siklus untuk menyelesaikan laporan PKL atau tugas produktif.</p>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <h5 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-1.5">
+                                <i data-lucide="bot" class="w-4 h-4 text-emerald-600"></i> Etika AI sebagai Tutor Belajar
+                            </h5>
+                            <p class="text-xs text-slate-600 leading-relaxed">Gunakan AI untuk meminta penjelasan konsep sulit atau latihan soal, <strong>bukan</strong> sekadar copy-paste tugas agar kompetensi kejuruannya tetap kamu kuasai.</p>
+                        </div>
+                    </div>
+                `,
+                preTest: [
+                    {
+                        q: "Siswa SMK dengan gaya belajar Kinestetik akan paling cepat memahami materi kejuruan apabila...",
+                        options: [
+                            "Membaca buku paket selama 2 jam tanpa henti",
+                            "Melakukan praktik langsung, simulasi alat, atau membuat prototipe",
+                            "Mendengarkan ceramah guru saja"
+                        ],
+                        answer: 1
+                    },
+                    {
+                        q: "Berapa durasi fokus dan istirahat standar dalam satu siklus Teknik Pomodoro?",
+                        options: [
+                            "25 menit fokus, 5 menit istirahat",
+                            "60 menit fokus, 60 menit bermain game",
+                            "10 menit fokus, 30 menit istirahat"
+                        ],
+                        answer: 0
+                    }
+                ],
+                postTest: [
+                    {
+                        q: "Strategi mencatat yang paling efektif bagi siswa dengan gaya belajar Visual adalah...",
+                        options: [
+                            "Merekam suara guru menggunakan ponsel",
+                            "Membuat Mind Mapping, diagram alur (flowchart), dan stabilo warna",
+                            "Belajar sambil berjalan mondar-mandir"
+                        ],
+                        answer: 1
+                    },
+                    {
+                        q: "Jika kamu bertipe Auditori, cara terbaik mempersiapkan ujian teori kejuruan adalah...",
+                        options: [
+                            "Diskusi kelompok tanya-jawab atau menjelaskan ulang materi dengan suara lantang",
+                            "Hanya melihat gambar tanpa membaca teks",
+                            "Menyalin catatan sebanyak 5 kali"
+                        ],
+                        answer: 0
+                    },
+                    {
+                        q: "Pemanfaatan kecerdasan buatan (AI) yang tepat dalam belajar di SMK adalah...",
+                        options: [
+                            "Menyuruh AI mengerjakan seluruh laporan praktik tanpa dibaca",
+                            "Menjadikan AI sebagai teman diskusi untuk membedah langkah pemecahan masalah",
+                            "Menggunakan AI saat ujian berlangsung"
+                        ],
+                        answer: 1
+                    }
+                ],
+                lkpdPrompt: "Berdasarkan gaya belajarmu, tuliskan 2 perubahan konkret cara belajar yang akan kamu terapkan minggu ini untuk meningkatkan nilai mata pelajaran kejuruan!"
+            },
+            3: {
+                id: 3,
+                bidang: "Bidang Sosial",
+                title: "Etika Profesi, Kolaborasi & Anti-Perundungan",
+                subtitle: "Komunikasi asertif di dunia industri/PKL, jejak digital, dan menciptakan lingkungan aman.",
+                color: "teal",
+                audioText: "Bab 3 Bidang Sosial: Etika Profesi, Kolaborasi, dan Anti-Perundungan. Saat menjalani Praktik Kerja Lapangan atau bekerja nanti, kemampuan teknis saja tidak cukup. Kamu wajib memiliki etika komunikasi asertif, yaitu menyampaikan pendapat atau kendala secara sopan, jujur, dan menghargai orang lain. Selain itu, jaga lingkungan sekolah dan tempat magang bebas dari perundungan atau bullying, serta jaga jejak digital di media sosial karena perusahaan sering memeriksa profil media sosial pelamar kerja.",
+                materiHTML: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                        <div class="p-4 rounded-xl bg-teal-50/60 border border-teal-100">
+                            <h4 class="font-bold text-slate-900 text-sm mb-1.5">🤝 Komunikasi Asertif di Tempat PKL</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Jangan pasif (diam saja saat tidak paham instruksi) dan jangan agresif (emosional). Gunakan rumus: <em>"Maaf Pak/Bu, untuk bagian X saya sudah mencoba langkah A, namun hasilnya Y. Mohon arahan langkah berikutnya."</em></p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-rose-50/60 border border-rose-100">
+                            <h4 class="font-bold text-slate-900 text-sm mb-1.5">🛡️ Zero Bullying & Jejak Digital</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">Senioritas dan perundungan merusak budaya kerja profesional. Selain itu, HRD perusahaan modern melakukan <em>screening</em> media sosial—pastikan unggahanmu mencerminkan karakter positif.</p>
+                        </div>
+                    </div>
+
+                    <!-- SIMULASI STUDI KASUS PKL INTERAKTIF -->
+                    <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md">
+                        <div class="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">
+                            <i data-lucide="gamepad-2" class="w-4 h-4"></i> Simulasi Studi Kasus PKL Interaktif
+                        </div>
+                        <h4 class="font-bold text-base mb-2">Skenario: Dilema di Tempat Magang / Industri</h4>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                            Kamu sedang menjalani PKL di sebuah perusahaan. Tiba-tiba kamu tidak sengaja melakukan kesalahan pengaturan mesin/data yang berpotensi menghambat pekerjaan tim sore ini. Mentor lapanganmu sedang sibuk. Apa keputusan yang kamu ambil?
+                        </p>
+                        <div class="grid grid-cols-1 gap-2.5" id="pkl-sim-options">
+                            <button type="button" onclick="choosePklCase('A')" class="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-left text-xs sm:text-sm transition">
+                                <strong>Pilihan A:</strong> Diam saja dan berharap tidak ada yang tahu siapa yang melakukannya.
+                            </button>
+                            <button type="button" onclick="choosePklCase('B')" class="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-left text-xs sm:text-sm transition">
+                                <strong>Pilihan B:</strong> Segera melapor dengan sopan kepada mentor, mengakui kesalahan, dan bertanya cara memperbaikinya.
+                            </button>
+                            <button type="button" onclick="choosePklCase('C')" class="p-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-left text-xs sm:text-sm transition">
+                                <strong>Pilihan C:</strong> Menyalahkan teman satu kelompok PKL agar reputasimu tetap aman.
+                            </button>
+                        </div>
+                        <div id="pkl-sim-feedback" class="hidden mt-4 p-3.5 rounded-xl text-xs leading-relaxed"></div>
+                    </div>
+                `,
+                preTest: [
+                    {
+                        q: "Apa ciri utama dari gaya komunikasi asertif di lingkungan sekolah maupun dunia kerja?",
+                        options: [
+                            "Selalu mengalah meskipun haknya dilanggar",
+                            "Menyampaikan pendapat/kendala dengan jujur, tegas, namun tetap sopan",
+                            "Memaksakan kehendak agar dituruti rekan tim"
+                        ],
+                        answer: 1
+                    },
+                    {
+                        q: "Mengapa siswa SMK perlu menjaga etika bermedia sosial (jejak digital)?",
+                        options: [
+                            "Karena tim rekrutmen perusahaan sering mengecek karakter pelamar lewat media sosial",
+                            "Agar mendapat banyak pengikut",
+                            "Tidak ada hubungannya dengan dunia kerja"
+                        ],
+                        answer: 0
+                    }
+                ],
+                postTest: [
+                    {
+                        q: "Ketika melakukan kesalahan teknis saat PKL, sikap profesional yang paling dihargai industri adalah...",
+                        options: [
+                            "Menutupi kesalahan sampai masa PKL selesai",
+                            "Jujur melapor sejak dini dan proaktif meminta arahan perbaikan",
+                            "Menyalahkan sistem perusahaan yang rumit"
+                        ],
+                        answer: 1
+                    },
+                    {
+                        q: "Jika kamu menyaksikan teman mengalami perundungan (bullying) di kelas/bengkel, tindakan terbaik adalah...",
+                        options: [
+                            "Merekamnya untuk dijadikan konten media sosial",
+                            "Ikut menertawakan agar dianggap solid",
+                            "Menolak perilaku tersebut, mendampingi korban, dan melapor ke Guru BK"
+                        ],
+                        answer: 2
+                    },
+                    {
+                        q: "Dalam kerja tim lintas karakter, perbedaan pendapat sebaiknya diselesaikan dengan cara...",
+                        options: [
+                            "Mendengarkan sudut pandang anggota tim dan mencari solusi terbaik bagi tujuan bersama",
+                            "Keluar dari kelompok secara sepihak",
+                            "Membiarkan satu orang saja yang bekerja"
+                        ],
+                        answer: 0
+                    }
+                ],
+                lkpdPrompt: "Ceritakan bagaimana caramu menerapkan komunikasi asertif dan menjaga kekompakan tim saat praktik kelompok atau PKL nanti!"
+            },
+            4: {
+                id: 4,
+                bidang: "Bidang Karier",
+                title: "Peta Jalan BMW: Bekerja, Melanjutkan, Wirausaha",
+                subtitle: "Rekomendasi karier berbasis kode RIASEC, standar CV ATS, dan strategi wawancara kerja.",
+                color: "emerald",
+                audioText: "Bab 4 Bidang Karier: Peta Jalan B M W, Bekerja, Melanjutkan, atau Wirausaha. Lulusan SMK memiliki tiga jalur utama kesuksesan. Pertama, Bekerja di industri dengan menyiapkan CV standar ATS yang menonjolkan sertifikat kompetensi dan pengalaman PKL. Kedua, Melanjutkan pendidikan ke Politeknik, Universitas Vokasi, atau program beasiswa seperti KIP Kuliah. Ketiga, Berwirausaha dengan memonetisasi keahlian jurusanmu sejak dini. Periksa rekomendasi karier yang sesuai dengan kode minat RIASEC milikmu di bawah ini.",
+                materiHTML: `
+                    <!-- REKOMENDASI KARIER OTOMATIS BERDASARKAN RIASEC SISWA -->
+                    <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-5 mb-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-200/70 px-2.5 py-0.5 rounded-md">Pencocokan Minat RIASEC</span>
+                                <h4 class="font-bold text-slate-900 text-base mt-1">Peta Jalan BMW Sesuai Profil Minatmu:</h4>
+                            </div>
+                            <select id="riasec-explorer-select" onchange="renderRiasecCareer(this.value)" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-emerald-900 outline-none">
+                                <option value="Realistic">Tipe: Realistic (R)</option>
+                                <option value="Investigative">Tipe: Investigative (I)</option>
+                                <option value="Artistic">Tipe: Artistic (A)</option>
+                                <option value="Social">Tipe: Social (S)</option>
+                                <option value="Enterprising">Tipe: Enterprising (E)</option>
+                                <option value="Conventional">Tipe: Conventional (C)</option>
+                            </select>
+                        </div>
+                        <div id="riasec-career-box" class="bg-white rounded-xl p-4 border border-emerald-200/80 text-xs sm:text-sm">
+                            <!-- Diisi otomatis via JS -->
+                        </div>
+                    </div>
+
+                    <!-- PANDUAN PRAKTIS CV ATS & WAWANCARA SMK -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <h5 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-2">
+                                <i data-lucide="file-check-2" class="w-4 h-4 text-indigo-600"></i> Checklist CV ATS Lulusan SMK
+                            </h5>
+                            <ul class="space-y-1.5 text-xs text-slate-600 list-disc pl-4">
+                                <li>Gunakan desain bersih 1 kolom tanpa grafik/tabel berlebihan agar terbaca sistem HRD.</li>
+                                <li>Cantumkan <strong>Pengalaman PKL / Magang</strong> beserta pencapaian konkret (contoh: <em>"Menangani troubleshooting 15+ unit jaringan per minggu"</em>).</li>
+                                <li>Sertakan <strong>Sertifikat Uji Kompetensi (LSP/BNSP)</strong> yang dimiliki.</li>
+                            </ul>
+                        </div>
+                        <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                            <h5 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-2">
+                                <i data-lucide="mic" class="w-4 h-4 text-emerald-600"></i> Rumus Jawab Wawancara (S.T.A.R)
+                            </h5>
+                            <ul class="space-y-1.5 text-xs text-slate-600 list-disc pl-4">
+                                <li><strong>Situation:</strong> Jelaskan konteks proyek/masalah saat PKL.</li>
+                                <li><strong>Task:</strong> Apa peran dan tanggung jawabmu saat itu.</li>
+                                <li><strong>Action:</strong> Langkah teknis yang kamu lakukan.</li>
+                                <li><strong>Result:</strong> Hasil positif yang tercapai dari kerjamu.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `,
+                preTest: [
+                    {
+                        q: "Apa kepanjangan dari program jalur utama lulusan SMK 'BMW'?",
+                        options: [
+                            "Belajar, Mengajar, Wirausaha",
+                            "Bekerja, Melanjutkan (Kuliah), Wirausaha",
+                            "Bakat, Minat, Wawasan"
+                        ],
+                        answer: 1
+                    },
+                    {
+                        q: "Mengapa CV lulusan SMK disarankan menggunakan format ATS-Friendly?",
+                        options: [
+                            "Agar mudah dipindai dan dibaca oleh perangkat lunak seleksi HRD perusahaan",
+                            "Agar terlihat penuh warna dan hiasan",
+                            "Karena tidak perlu mencantumkan pengalaman PKL"
+                        ],
+                        answer: 0
+                    }
+                ],
+                postTest: [
+                    {
+                        q: "Bagian paling penting yang menjadi nilai jual utama lulusan SMK di dalam CV adalah...",
+                        options: [
+                            "Hobi menonton film dan bermain game",
+                            "Pengalaman PKL, proyek portofolio, dan sertifikat uji kompetensi keahlian",
+                            "Daftar nilai sejak taman kanak-kanak"
+                        ],
+                        answer: 1
+                    },
+                    {
+                        q: "Dalam menjawab pertanyaan wawancara kerja tentang pengalaman mengatasi masalah, metode terstruktur yang dianjurkan adalah...",
+                        options: [
+                            "Metode S.T.A.R (Situation, Task, Action, Result)",
+                            "Metode menghafal definisi kamus",
+                            "Menjawab sesingkat mungkin tanpa contoh"
+                        ],
+                        answer: 0
+                    },
+                    {
+                        q: "Bagi lulusan SMK yang ingin melanjutkan kuliah sambil tetap mengasah praktik industri, pilihan pendidikan tinggi yang paling relevan adalah...",
+                        options: [
+                            "Politeknik / Pendidikan Vokasi (D3/D4 Sarjana Terapan)",
+                            "Kursus singkat 2 hari",
+                            "Mengulang sekolah menengah"
+                        ],
+                        answer: 0
+                    }
+                ],
+                lkpdPrompt: "Tentukan pilihan utama jalur BMW kamu setelah lulus SMK (Bekerja / Melanjutkan / Wirausaha), dan tuliskan 3 langkah persiapan yang akan kamu mulai dari sekarang!"
+            }
+        };
+
+        // Data Diferensiasi Gaya Belajar (Bab 2)
+        const learningStyleDetails = {
+            "Visual": {
+                badge: "Rekomendasi Utama untuk Profilmu (Visual)",
+                tips: [
+                    "Ubah catatan teori kejuruan menjadi <strong>diagram alur (flowchart)</strong>, skema blok, atau mind map berwarna.",
+                    "Tonton video tutorial simulasi praktik di YouTube sebelum masuk ke bengkel/laboratorium.",
+                    "Gunakan kode warna (stabilo) untuk membedakan rumus, prosedur K3 (Keselamatan Kerja), dan istilah penting."
+                ]
+            },
+            "Auditori": {
+                badge: "Rekomendasi Utama untuk Profilmu (Auditori)",
+                tips: [
+                    "Manfaatkan tombol <strong>'Dengarkan Materi'</strong> di E-Modul ini untuk menyerap konsep lewat pendengaran.",
+                    "Bentuk kelompok belajar kecil dan praktikkan metode <em>Feynman</em> (menjelaskan kembali materi dengan suaramu sendiri).",
+                    "Rekam poin-poin penting penjelasan guru saat briefing praktik (atas izin guru) untuk didengarkan ulang."
+                ]
+            },
+            "Kinestetik": {
+                badge: "Rekomendasi Utama untuk Profilmu (Kinestetik)",
+                tips: [
+                    "Jangan hanya membaca modul—langsung praktikkan menggunakan alat peraga, simulator software, atau studi kasus nyata.",
+                    "Gunakan jeda bergerak setiap 25 menit belajar (Teknik Pomodoro) agar konsentrasi tetap tajam.",
+                    "Buat catatan ringkas dalam bentuk kartu (flashcards) yang bisa kamu pegang dan urutkan secara fisik."
+                ]
+            }
+        };
+
+        // Data Rekomendasi Karier RIASEC (Bab 4)
+        const riasecCareerDetails = {
+            "Realistic": {
+                kerja: "Teknisi Otomotif/Elektro, Network Engineer, Operator Mesin CNC, Quality Control Industri, Teknisi Lapangan.",
+                kuliah: "D3/D4 Teknik Mesin, Teknik Elektro, Teknik Sipil, Teknologi Rekayasa Jaringan, Mekatronika.",
+                wirausaha: "Bengkel servis kendaraan/elektronik, jasa instalasi jaringan & CCTV, fabrikasi/las kreatif."
+            },
+            "Investigative": {
+                kerja: "Junior Data Analyst, Programmer/Developer, Analis Laboratorium Kimia/Farmasi, IT Support Specialist.",
+                kuliah: "Teknik Informatika, Sistem Informasi, Sains Data, Analis Kesehatan, Teknik Kimia.",
+                wirausaha: "Jasa pembuatan website/aplikasi, konsultan IT UMKM, riset & pengembangan produk."
+            },
+            "Artistic": {
+                kerja: "UI/UX Designer, Graphic Designer, Video Editor, Content Creator, Animator, Fashion/Interior Stylist.",
+                kuliah: "Desain Komunikasi Visual (DKV), Animasi, Televisi & Film, Tata Busana, Arsitektur.",
+                wirausaha: "Agensi desain kreatif, studio fotografi/videografi, brand clothing/kerajinan lokal."
+            },
+            "Social": {
+                kerja: "Customer Relations, Staf HRD/Personalia, Perawat/Asisten Kesehatan, Hospitality & Perhotelan, Trainer.",
+                kuliah: "Bimbingan & Konseling, Ilmu Komunikasi, Keperawatan, Manajemen Perhotelan & Pariwisata.",
+                wirausaha: "Event Organizer (EO), layanan jasa wisata/tour guide, lembaga kursus keterampilan."
+            },
+            "Enterprising": {
+                kerja: "Digital Marketing Specialist, Sales Executive, Supervisor Operasional, Account Officer Perbankan.",
+                kuliah: "Manajemen Bisnis, Bisnis Digital, Pemasaran, Kewirausahaan, Administrasi Niaga.",
+                wirausaha: "Toko online/e-commerce, reseller/distributor produk lokal, bisnis kuliner/franchise."
+            },
+            "Conventional": {
+                kerja: "Staf Administrasi Perkantoran, Akuntan Junior/Tax Staff, Operator Logistik & Gudang, Sekretaris.",
+                kuliah: "Akuntansi, Manajemen Logistik, Administrasi Perkantoran Digital, Perpajakan.",
+                wirausaha: "Jasa pembukuan & perpajakan UMKM, manajemen administrasi online, jasa ekspedisi/agen."
+            }
+        };
+
+        // 2. STATE APLIKASI (DISIMPAN DI LOCALSTORAGE)
+        const STORAGE_KEY = "ekompas_smk_state_v1";
+        let appState = {
+            profile: null, // { nama, kelas, riasec, mis, gaya }
+            activeChapter: 1,
+            chapters: {
+                1: { preScore: null, postScore: null, lkpd: "", pklCase: null },
+                2: { preScore: null, postScore: null, lkpd: "" },
+                3: { preScore: null, postScore: null, lkpd: "", pklCase: null },
+                4: { preScore: null, postScore: null, lkpd: "" }
+            }
+        };
+
+        // Muat state saat halaman dibuka
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                } catch (e) {
+                    console.error("Gagal memuat state:", e);
+                }
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            updateGlobalProgress();
+        }
+
+        // 3. NOTIFIKASI TOAST
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            const bgClass = type === "success" ? "bg-slate-900 text-white border-emerald-500" : "bg-rose-900 text-white border-rose-400";
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs font-semibold fade-in ${bgClass}`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transition = "opacity 0.3s";
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // 4. MANAJEMEN PROFIL SISWA
+        function saveStudentProfile(event) {
+            event.preventDefault();
+            const nama = document.getElementById("input-nama").value.trim();
+            const kelas = document.getElementById("input-kelas").value.trim();
+            const riasec = document.getElementById("input-riasec").value;
+            const mis = document.getElementById("input-mis").value;
+            const gaya = document.getElementById("input-gaya").value;
+
+            appState.profile = { nama, kelas, riasec, mis, gaya };
+            saveState();
+            renderProfileUI();
+            renderChapter(appState.activeChapter); // Refresh personalisasi konten bab
+            showToast("Profil berhasil disimpan! Materi E-Modul telah disesuaikan.");
+        }
+
+        function editStudentProfile() {
+            document.getElementById("profile-card-display").classList.add("hidden");
+            document.getElementById("profile-form-container").classList.remove("hidden");
+            if (appState.profile) {
+                document.getElementById("input-nama").value = appState.profile.nama;
+                document.getElementById("input-kelas").value = appState.profile.kelas;
+                document.getElementById("input-riasec").value = appState.profile.riasec;
+                document.getElementById("input-mis").value = appState.profile.mis;
+                document.getElementById("input-gaya").value = appState.profile.gaya;
+            }
+        }
+
+        function renderProfileUI() {
+            const formContainer = document.getElementById("profile-form-container");
+            const cardDisplay = document.getElementById("profile-card-display");
+
+            if (appState.profile) {
+                formContainer.classList.add("hidden");
+                cardDisplay.classList.remove("hidden");
+
+                const { nama, kelas, riasec, mis, gaya } = appState.profile;
+                document.getElementById("disp-nama").textContent = nama;
+                document.getElementById("disp-kelas").textContent = kelas;
+                document.getElementById("disp-riasec").textContent = riasec;
+                document.getElementById("disp-mis").textContent = mis;
+                document.getElementById("disp-gaya").textContent = gaya;
+
+                const initials = nama.split(" ").map(n => n[0]).slice(0, 2).join("").toUpperCase();
+                document.getElementById("avatar-initials").textContent = initials || "SW";
+            } else {
+                formContainer.classList.remove("hidden");
+                cardDisplay.classList.add("hidden");
+            }
+        }
+
+        // 5. TEXT-TO-SPEECH (WEB SPEECH API BAHASA INDONESIA)
+        let isSpeaking = false;
+        function toggleSpeech(chapterId) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Browser kamu belum mendukung fitur audio suara.", "error");
+                return;
+            }
+            const btn = document.getElementById("btn-tts");
+            if (isSpeaking) {
+                window.speechSynthesis.cancel();
+                isSpeaking = false;
+                if (btn) btn.innerHTML = `<i data-lucide="volume-2" class="w-4 h-4"></i><span>Dengarkan Materi</span>`;
+                lucide.createIcons();
+                return;
+            }
+
+            const text = chaptersData[chapterId].audioText;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = "id-ID";
+            utterance.rate = 0.98;
+
+            utterance.onend = () => {
+                isSpeaking = false;
+                const currentBtn = document.getElementById("btn-tts");
+                if (currentBtn) {
+                    currentBtn.innerHTML = `<i data-lucide="volume-2" class="w-4 h-4"></i><span>Dengarkan Materi</span>`;
+                    lucide.createIcons();
+                }
+            };
+
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(utterance);
+            isSpeaking = true;
+            if (btn) {
+                btn.innerHTML = `<i data-lucide="square" class="w-4 h-4 text-rose-500"></i><span>Hentikan Suara</span>`;
+                lucide.createIcons();
+            }
+        }
+
+        // 6. RENDER NAVIGASI & KONTEN BAB
+        function switchChapter(chapterId) {
+            if (isSpeaking) {
+                window.speechSynthesis.cancel();
+                isSpeaking = false;
+            }
+            appState.activeChapter = chapterId;
+            saveState();
+            renderSidebarNav();
+            renderChapter(chapterId);
+        }
+
+        function renderSidebarNav() {
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`nav-btn-${i}`);
+                const statusBadge = document.getElementById(`badge-status-${i}`);
+                const chState = appState.chapters[i];
+                const isCompleted = chState.postScore !== null && chState.lkpd.trim().length > 5;
+
+                // Reset classes
+                btn.className = "chapter-btn w-full flex items-center justify-between p-3 rounded-xl text-left transition border ";
+                const iconBox = btn.querySelector(".icon-box");
+
+                if (appState.activeChapter === i) {
+                    btn.className += "bg-indigo-50/90 border-indigo-200 text-indigo-950 shadow-xs";
+                    iconBox.className = "w-9 h-9 rounded-lg flex items-center justify-center shrink-0 icon-box bg-indigo-600 text-white";
+                } else {
+                    btn.className += "bg-white border-transparent hover:bg-slate-50 text-slate-700";
+                    iconBox.className = "w-9 h-9 rounded-lg flex items-center justify-center shrink-0 icon-box bg-slate-100 text-slate-600";
+                }
+
+                if (isCompleted) {
+                    statusBadge.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>`;
+                } else if (chState.preScore !== null || chState.lkpd.trim().length > 0) {
+                    statusBadge.innerHTML = `<i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>`;
+                } else {
+                    statusBadge.innerHTML = `<i data-lucide="circle" class="w-4 h-4 text-slate-300"></i>`;
+                }
+            }
+
+            // Render Sidebar Rekap Skor
+            const summaryContainer = document.getElementById("sidebar-score-summary");
+            let summaryHTML = "";
+            for (let i = 1; i <= 4; i++) {
+                const pre = appState.chapters[i].preScore;
+                const post = appState.chapters[i].postScore;
+                summaryHTML += `
+                    <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+                        <span class="font-medium text-slate-600">Bab ${i} (${chaptersData[i].bidang.replace('Bidang ', '')})</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">Pre: ${pre !== null ? pre : '-'}</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">Post: ${post !== null ? post : '-'}</span>
+                        </div>
+                    </div>
+                `;
+            }
+            summaryContainer.innerHTML = summaryHTML;
+            lucide.createIcons();
+        }
+
+        function renderChapter(chapterId) {
+            const data = chaptersData[chapterId];
+            const state = appState.chapters[chapterId];
+            const container = document.getElementById("chapter-content-area");
+            const studentName = appState.profile ? appState.profile.nama : "Sobat SMK";
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden fade-in">
+                    <!-- Header Bab -->
+                    <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+                        <div>
+                            <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">${data.bidang} • Bab ${data.id} dari 4</span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${data.title}</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1">${data.subtitle}</p>
+                        </div>
+                        <button id="btn-tts" onclick="toggleSpeech(${data.id})" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold shadow-xs transition shrink-0">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            <span>Dengarkan Materi</span>
+                        </button>
+                    </div>
+
+                    <div class="p-5 sm:p-6 space-y-8">
+                        <!-- TAHAP 1: PRE-TEST DIAGNOSTIK -->
+                        <div class="border border-slate-200 rounded-2xl p-4 sm:p-5 bg-slate-50/40">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">1</span>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Cek Pemahaman Awal (Pre-Test)</h3>
+                                </div>
+                                ${state.preScore !== null ? `<span class="px-3 py-1 rounded-full bg-slate-200 text-slate-800 text-xs font-bold">Skor Pre-Test: ${state.preScore}/100</span>` : `<span class="text-xs text-slate-400">2 Soal Singkat</span>`}
+                            </div>
+                            <form onsubmit="submitQuiz(event, ${data.id}, 'pre')" class="space-y-4">
+                                ${data.preTest.map((item, idx) => `
+                                    <div class="bg-white p-3.5 rounded-xl border border-slate-200/80">
+                                        <p class="text-xs sm:text-sm font-semibold text-slate-800 mb-2">${idx + 1}. ${item.q}</p>
+                                        <div class="space-y-1.5">
+                                            ${item.options.map((opt, oIdx) => `
+                                                <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-slate-50 cursor-pointer text-xs text-slate-700">
+                                                    <input type="radio" name="pre-q-${data.id}-${idx}" value="${oIdx}" required class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                                                    <span>${opt}</span>
+                                                </label>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                                <div class="flex justify-end">
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                                        Simpan Jawaban Pre-Test
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- TAHAP 2: EKSPLORASI MATERI INTI -->
+                        <div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Eksplorasi Materi & Aktivitas Interaktif</h3>
+                            </div>
+                            ${data.materiHTML}
+                        </div>
+
+                        <!-- TAHAP 3: POST-TEST EVALUASI -->
+                        <div class="border border-emerald-200 rounded-2xl p-4 sm:p-5 bg-emerald-50/30">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">Evaluasi Pemahaman Akhir (Post-Test)</h3>
+                                </div>
+                                ${state.postScore !== null ? `<span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">Skor Post-Test: ${state.postScore}/100</span>` : `<span class="text-xs text-emerald-700 font-medium">3 Soal Evaluasi</span>`}
+                            </div>
+                            <form onsubmit="submitQuiz(event, ${data.id}, 'post')" class="space-y-4">
+                                ${data.postTest.map((item, idx) => `
+                                    <div class="bg-white p-3.5 rounded-xl border border-emerald-100">
+                                        <p class="text-xs sm:text-sm font-semibold text-slate-800 mb-2">${idx + 1}. ${item.q}</p>
+                                        <div class="space-y-1.5">
+                                            ${item.options.map((opt, oIdx) => `
+                                                <label class="flex items-start gap-2.5 p-2 rounded-lg hover:bg-emerald-50/50 cursor-pointer text-xs text-slate-700">
+                                                    <input type="radio" name="post-q-${data.id}-${idx}" value="${oIdx}" required class="mt-0.5 text-emerald-600 focus:ring-emerald-500">
+                                                    <span>${opt}</span>
+                                                </label>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                `).join('')}
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div id="quiz-comparison-${data.id}" class="text-xs font-semibold text-slate-600">
+                                        ${renderScoreComparisonBadge(state.preScore, state.postScore)}
+                                    </div>
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
+                                        Kirim Jawaban Post-Test
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- TAHAP 4: LEMBAR KERJA PESERTA DIDIK (LKPD) / REFLEKSI DIRI -->
+                        <div class="border border-indigo-200 rounded-2xl p-4 sm:p-5 bg-indigo-50/40">
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="w-6 h-6 rounded-full bg-indigo-700 text-white text-xs font-bold flex items-center justify-center">4</span>
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Lembar Kerja & Refleksi Diri (LKPD)</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 mb-3">Halo <strong>${studentName}</strong>, ${data.lkpdPrompt}</p>
+                            <textarea id="lkpd-input-${data.id}" rows="3" placeholder="Tuliskan refleksi dan rencana aksimu di sini (otomatis masuk ke Rapor PDF)..."
+                                      class="w-full p-3.5 rounded-xl border border-indigo-200 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500 outline-none">${state.lkpd || ''}</textarea>
+                            <div class="flex flex-wrap items-center justify-between gap-3 mt-3">
+                                <span class="text-[11px] text-slate-500 flex items-center gap-1">
+                                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> Tersimpan otomatis di perangkatmu
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="saveLkpd(${data.id})" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                                        Simpan Refleksi LKPD
+                                    </button>
+                                    ${data.id < 4 ? `
+                                        <button type="button" onclick="switchChapter(${data.id + 1})" class="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                                            <span>Lanjut Bab ${data.id + 1}</span>
+                                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    ` : `
+                                        <button type="button" onclick="openRaporModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                            <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                                            <span>Lihat Rapor & Cetak PDF</span>
+                                        </button>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Inisialisasi sub-komponen interaktif spesifik per bab
+            if (chapterId === 2) {
+                const defaultStyle = appState.profile ? appState.profile.gaya : "Visual";
+                selectLearningStyleTab(defaultStyle);
+            }
+            if (chapterId === 3 && state.pklCase) {
+                choosePklCase(state.pklCase, false);
+            }
+            if (chapterId === 4) {
+                const defaultRiasec = appState.profile ? appState.profile.riasec : "Realistic";
+                const selectEl = document.getElementById("riasec-explorer-select");
+                if (selectEl) selectEl.value = defaultRiasec;
+                renderRiasecCareer(defaultRiasec);
+            }
+
+            lucide.createIcons();
+        }
+
+        // 7. LOGIKA FITUR INTERAKTIF KHUSUS BAB 2, 3, 4
+        function selectLearningStyleTab(style) {
+            const detail = learningStyleDetails[style] || learningStyleDetails["Visual"];
+            const userStyle = appState.profile ? appState.profile.gaya : null;
+
+            // Update tombol tab
+            document.querySelectorAll(".ls-tab").forEach(btn => {
+                if (btn.dataset.style === style) {
+                    btn.className = "ls-tab px-3 py-1.5 rounded-lg text-xs font-bold transition bg-sky-600 text-white shadow-xs";
+                } else {
+                    btn.className = "ls-tab px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 hover:bg-slate-100";
+                }
+            });
+
+            const isMatch = userStyle === style;
+            const contentBox = document.getElementById("learning-style-content");
+            if (contentBox) {
+                contentBox.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-bold text-slate-900">Strategi Belajar Tipe ${style}</span>
+                        ${isMatch ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">★ Sesuai Hasil Tes Kamu</span>` : ''}
+                    </div>
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-600 list-disc pl-5">
+                        ${detail.tips.map(t => `<li>${t}</li>`).join('')}
+                    </ul>
+                `;
+            }
+        }
+
+        function choosePklCase(choice, notify = true) {
+            appState.chapters[3].pklCase = choice;
+            saveState();
+
+            const fb = document.getElementById("pkl-sim-feedback");
+            if (!fb) return;
+            fb.classList.remove("hidden");
+
+            if (choice === "B") {
+                fb.className = "mt-4 p-3.5 rounded-xl text-xs leading-relaxed bg-emerald-500/20 border border-emerald-400/40 text-emerald-100";
+                fb.innerHTML = `<strong>✅ Keputusan Sangat Tepat (Integritas Tinggi)!</strong> Dunia industri sangat menghargai kejujuran dan tanggung jawab. Dengan melapor segera secara sopan, masalah bisa dicegah sebelum berdampak besar, dan mentor akan percaya pada etika kerjamu.`;
+            } else if (choice === "A") {
+                fb.className = "mt-4 p-3.5 rounded-xl text-xs leading-relaxed bg-amber-500/20 border border-amber-400/40 text-amber-100";
+                fb.innerHTML = `<strong>⚠️ Kurang Tepat:</strong> Menyembunyikan kesalahan teknis dapat membahayakan alur produksi/data tim dan merusak kepercayaan perusahaan terhadap sekolahmu. Coba pilih opsi yang lebih bertanggung jawab.`;
+            } else {
+                fb.className = "mt-4 p-3.5 rounded-xl text-xs leading-relaxed bg-rose-500/20 border border-rose-400/40 text-rose-100";
+                fb.innerHTML = `<strong>❌ Tidak Profesional:</strong> Menyalahkan rekan kerja merusak kolaborasi tim dan mencerminkan karakter yang tidak siap kerja. Akui bagianmu secara asertif dan fokus pada solusi.`;
+            }
+            if (notify) showToast("Simulasi studi kasus PKL diperbarui.");
+        }
+
+        function renderRiasecCareer(riasecType) {
+            const info = riasecCareerDetails[riasecType] || riasecCareerDetails["Realistic"];
+            const box = document.getElementById("riasec-career-box");
+            if (!box) return;
+
+            box.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-100">
+                        <span class="text-[11px] font-extrabold uppercase text-indigo-700 block mb-1">1. Jalur Bekerja (Industri)</span>
+                        <p class="text-xs text-slate-700 leading-relaxed">${info.kerja}</p>
+                    </div>
+                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-100">
+                        <span class="text-[11px] font-extrabold uppercase text-sky-700 block mb-1">2. Jalur Melanjutkan (Vokasi/Kuliah)</span>
+                        <p class="text-xs text-slate-700 leading-relaxed">${info.kuliah}</p>
+                    </div>
+                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-100">
+                        <span class="text-[11px] font-extrabold uppercase text-emerald-700 block mb-1">3. Jalur Wirausaha (Mandiri)</span>
+                        <p class="text-xs text-slate-700 leading-relaxed">${info.wirausaha}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 8. LOGIKA KUIS PRE-TEST, POST-TEST & LKPD
+        function submitQuiz(event, chapterId, type) {
+            event.preventDefault();
+            const questions = type === 'pre' ? chaptersData[chapterId].preTest : chaptersData[chapterId].postTest;
+            let correct = 0;
+
+            questions.forEach((q, idx) => {
+                const selected = document.querySelector(`input[name="${type}-q-${chapterId}-${idx}"]:checked`);
+                if (selected && parseInt(selected.value) === q.answer) {
+                    correct++;
+                }
+            });
+
+            const score = Math.round((correct / questions.length) * 100);
+            if (type === 'pre') {
+                appState.chapters[chapterId].preScore = score;
+                showToast(`Pre-Test Bab ${chapterId} selesai! Skor awalmu: ${score}/100`);
+            } else {
+                appState.chapters[chapterId].postScore = score;
+                showToast(`Post-Test Bab ${chapterId} selesai! Skor akhirmu: ${score}/100`);
+            }
+
+            saveState();
+            renderSidebarNav();
+            renderChapter(chapterId);
+        }
+
+        function renderScoreComparisonBadge(pre, post) {
+            if (pre === null && post === null) return "Kerjakan Pre-Test dan Post-Test untuk melihat grafik peningkatan pemahamanmu.";
+            if (pre !== null && post === null) return `Skor Awal (Pre-Test): <strong>${pre}</strong>. Selesaikan materi lalu kerjakan Post-Test!`;
+            if (pre === null && post !== null) return `Skor Akhir (Post-Test): <strong>${post}</strong>.`;
+            const diff = post - pre;
+            if (diff > 0) return `📈 Pemahaman meningkat <strong>+${diff} poin</strong> (Dari ${pre} menjadi ${post})!`;
+            if (diff === 0) return `📊 Skor stabil di <strong>${post} poin</strong>.`;
+            return `📊 Skor Pre-Test: ${pre} | Post-Test: ${post}.`;
+        }
+
+        function saveLkpd(chapterId) {
+            const textarea = document.getElementById(`lkpd-input-${chapterId}`);
+            if (!textarea) return;
+            const val = textarea.value.trim();
+            if (!val) {
+                showToast("Tuliskan refleksi dirimu terlebih dahulu sebelum menyimpan.", "error");
+                return;
+            }
+            appState.chapters[chapterId].lkpd = val;
+            saveState();
+            renderSidebarNav();
+            showToast(`Refleksi LKPD Bab ${chapterId} berhasil disimpan ke Rapor!`);
+        }
+
+        // 9. PERHITUNGAN PROGRES KESELURUHAN (0% - 100%)
+        function updateGlobalProgress() {
+            // Total 12 poin aktivitas: 4 Pre-Test + 4 Post-Test + 4 LKPD
+            let points = 0;
+            for (let i = 1; i <= 4; i++) {
+                if (appState.chapters[i].preScore !== null) points++;
+                if (appState.chapters[i].postScore !== null) points++;
+                if (appState.chapters[i].lkpd && appState.chapters[i].lkpd.trim().length > 3) points++;
+            }
+            const pct = Math.round((points / 12) * 100);
+            document.getElementById("global-progress-text").textContent = `${pct}%`;
+            document.getElementById("global-progress-bar").style.width = `${pct}%`;
+            return pct;
+        }
+
+        // 10. MODAL & RENDER RAPOR PDF
+        function openModal(id) {
+            document.getElementById(id).classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add("hidden");
+        }
+
+        function openRaporModal() {
+            const pct = updateGlobalProgress();
+            const prof = appState.profile || {
+                nama: "Belum Diisi (Silakan isi kartu identitas)",
+                kelas: "-",
+                riasec: "-",
+                mis: "-",
+                gaya: "-"
+            };
+
+            const today = new Date().toLocaleDateString("id-ID", {
+                day: "numeric", month: "long", year: "numeric"
+            });
+
+            document.getElementById("rapor-date").textContent = today;
+            document.getElementById("rapor-status").textContent = `${pct}% Tuntas`;
+            document.getElementById("rapor-nama").textContent = prof.nama;
+            document.getElementById("rapor-kelas").textContent = prof.kelas;
+            document.getElementById("rapor-riasec").textContent = prof.riasec;
+            document.getElementById("rapor-mis").textContent = prof.mis;
+            document.getElementById("rapor-gaya").textContent = prof.gaya;
+            document.getElementById("rapor-ttd-siswa").textContent = prof.nama;
+
+            // Isi Tabel Nilai Pre vs Post
+            let tableHTML = "";
+            let lkpdHTML = "";
+            for (let i = 1; i <= 4; i++) {
+                const ch = chaptersData[i];
+                const st = appState.chapters[i];
+                const preTxt = st.preScore !== null ? st.preScore : "-";
+                const postTxt = st.postScore !== null ? st.postScore : "-";
+                let diffTxt = "-";
+                if (st.preScore !== null && st.postScore !== null) {
+                    const diff = st.postScore - st.preScore;
+                    diffTxt = diff >= 0 ? `+${diff} poin` : `${diff} poin`;
+                }
+
+                tableHTML += `
+                    <tr>
+                        <td class="p-3 font-semibold text-slate-800">Bab ${i}: ${ch.bidang} (${ch.title})</td>
+                        <td class="p-3 text-center">${preTxt}</td>
+                        <td class="p-3 text-center font-bold text-emerald-700">${postTxt}</td>
+                        <td class="p-3 text-center font-semibold text-indigo-700">${diffTxt}</td>
+                    </tr>
+                `;
+
+                lkpdHTML += `
+                    <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs">
+                        <p class="font-bold text-slate-900 mb-1">Bab ${i} (${ch.bidang}) — ${ch.title}</p>
+                        <p class="text-slate-600 italic whitespace-pre-line">${st.lkpd ? `"${st.lkpd}"` : "Belum ada catatan refleksi yang diisi."}</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById("rapor-scores-table").innerHTML = tableHTML;
+            document.getElementById("rapor-lkpd-list").innerHTML = lkpdHTML;
+
+            openModal("modal-rapor");
+        }
+
+        function resetAllProgress() {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+
+        // 11. INISIALISASI SAAT HALAMAN SELESAI DIMUAT
+        window.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            renderProfileUI();
+            renderSidebarNav();
+            renderChapter(appState.activeChapter);
+            updateGlobalProgress();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
